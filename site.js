@@ -1,86 +1,81 @@
-/* Mukesh Kumar — site behaviour. No dependencies. */
+/* Mukesh Kumar — small progressive enhancements. Everything works without JavaScript. */
 (function () {
   'use strict';
 
-  /* Mobile navigation */
+  // Mobile navigation
   var toggle = document.querySelector('.nav-toggle');
   var list = document.getElementById('nav-list');
   if (toggle && list) {
     toggle.addEventListener('click', function () {
       var open = list.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.textContent = open ? 'Close' : 'Menu';
     });
     list.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A' && list.classList.contains('open')) {
-        list.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.textContent = 'Menu';
+      if (e.target.closest('a')) { list.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && list.classList.contains('open')) {
+        list.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus();
       }
     });
   }
 
-  /* Highlight the section in view (home page only) */
-  var links = document.querySelectorAll('.nav-list a[href^="#"]');
-  if ('IntersectionObserver' in window && links.length) {
-    var map = {};
-    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  // Highlight the section in view (home page only)
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-list a[href^="#"]'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting && map[en.target.id]) {
+        if (en.isIntersecting && byId[en.target.id]) {
           links.forEach(function (a) { a.removeAttribute('aria-current'); });
-          map[en.target.id].setAttribute('aria-current', 'true');
+          byId[en.target.id].setAttribute('aria-current', 'true');
         }
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
   }
 
-  /* CV download tracking — keeps the existing GA4 event name used on the live site */
-  document.querySelectorAll('[data-cv-download]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'resume_download', { event_category: 'engagement', event_label: 'Executive CV PDF Download' });
-      }
-    });
+  // Analytics event for CV downloads (existing GA4 property)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-cv-download]');
+    if (a && typeof window.gtag === 'function') {
+      window.gtag('event', 'resume_download', { event_category: 'engagement', event_label: 'Executive CV (PDF)' });
+    }
   });
 
-  /* Confidential enquiry: composes an email in the visitor's own mail client.
-     Nothing is stored or sent by this website. */
-  var form = document.getElementById('enquiry-form');
-  if (form) {
-    var status = document.getElementById('form-status');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = form.elements['name'].value.trim();
-      var email = form.elements['email'].value.trim();
-      var message = form.elements['message'].value.trim();
-      var missing = [];
-      if (!name) missing.push('your name');
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push('a valid email address');
-      if (!message) missing.push('a short message');
-      if (missing.length) {
-        status.className = 'form-status error';
-        status.textContent = 'Add ' + missing.join(', ') + ' to continue.';
-        return;
-      }
-      var org = form.elements['organisation'].value.trim();
-      var topic = form.elements['topic'].value;
-      var subject = 'Confidential enquiry: ' + topic + (org ? ' (' + org + ')' : '');
-      var body = [
-        'Name: ' + name,
-        'Organisation: ' + (org || '-'),
-        'Email: ' + email,
-        'Topic: ' + topic,
-        '',
-        message
-      ].join('\n');
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'confidential_enquiry', { event_category: 'engagement', event_label: topic });
-      }
-      window.location.href = 'mailto:mukeshabh01@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      status.className = 'form-status';
-      status.textContent = 'Your email app should now open with the message ready to send. If it does not, write to mukeshabh01@gmail.com.';
+  // AML Decoded: search and topic filter
+  var lib = document.querySelector('[data-library]');
+  if (lib) {
+    var items = Array.prototype.slice.call(lib.querySelectorAll('[data-topic]'));
+    var input = document.getElementById('lib-search');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+    var count = document.getElementById('lib-count');
+    var empty = document.getElementById('lib-empty');
+    var topic = 'all';
+    var controls = document.querySelector('.filters');
+    if (controls) controls.hidden = false;
+
+    var apply = function () {
+      var q = (input && input.value || '').trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (li) {
+        var okTopic = topic === 'all' || li.getAttribute('data-topic') === topic;
+        var okText = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
+        li.hidden = !(okTopic && okText);
+        if (!li.hidden) shown++;
+      });
+      if (count) count.textContent = 'Showing ' + shown + ' of ' + items.length + (items.length === 1 ? ' entry' : ' entries');
+      if (empty) empty.hidden = shown !== 0;
+    };
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        topic = c.getAttribute('data-filter');
+        chips.forEach(function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
+        apply();
+      });
     });
+    if (input) input.addEventListener('input', apply);
+    apply();
   }
 })();
