@@ -360,3 +360,30 @@ section { padding: var(--s7) 0; }
   .decoded .tag { grid-row: 1; grid-column: 1; }
   .decoded .when { grid-row: 1; grid-column: 2; }
 }
+
+/* ---------- AML Decoded: compact ---------- */
+section.compact { padding: var(--s6) 0; }
+.dec-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: baseline; margin-bottom: var(--s3); }
+.dec-head h2 { margin: 0; }
+.dec-head p { margin: 0; color: var(--muted); max-width: 60ch; }
+.dec-head .tagline { font-family: var(--serif); font-size: 1.15rem; color: var(--navy); margin-right: .3rem; }
+.dec-top { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); border-top: 2px solid var(--navy); padding-top: var(--s3); }
+.dec-top li { margin: 0; }
+.dec-top .meta { display: block; font-size: .82rem; color: var(--muted); margin-bottom: .4rem; }
+.dec-top .tag, .decoded .tag { font-size: .8rem; font-weight: 600; color: var(--slate); }
+.dec-top a { font-family: var(--serif); font-size: 1.15rem; line-height: 1.4; color: var(--navy); text-decoration: none; }
+.dec-top a:hover { text-decoration: underline; }
+.dec-more { margin-top: var(--s4); border-top: 1px solid var(--line); }
+.dec-more summary { cursor: pointer; padding: .9rem 0; font-weight: 600; font-size: .95rem; color: var(--navy); list-style: none; }
+.dec-more summary::-webkit-details-marker { display: none; }
+.dec-more summary::before { content: "+"; display: inline-block; width: 1.2rem; color: var(--slate); font-weight: 600; }
+.dec-more[open] summary::before { content: "\2212"; }
+.dec-more .decoded { border-top: 1px solid var(--line); }
+.dec-more .decoded a { font-size: 1.05rem; }
+.dec-all { margin: var(--s2) 0 0; }
+@media (max-width: 860px) {
+  .dec-head { grid-template-columns: 1fr; }
+  .dec-top { grid-template-columns: 1fr; gap: var(--s3); }
+  .dec-top li + li { border-top: 1px solid var(--line); padding-top: var(--s3); }
+}
+.about-lead { font-family: var(--serif); font-size: 1.25rem; line-height: 1.55; color: var(--navy); }
