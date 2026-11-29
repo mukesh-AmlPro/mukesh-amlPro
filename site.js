@@ -44,38 +44,4 @@
     }
   });
 
-  // AML Decoded: search and topic filter
-  var lib = document.querySelector('[data-library]');
-  if (lib) {
-    var items = Array.prototype.slice.call(lib.querySelectorAll('[data-topic]'));
-    var input = document.getElementById('lib-search');
-    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
-    var count = document.getElementById('lib-count');
-    var empty = document.getElementById('lib-empty');
-    var topic = 'all';
-    var controls = document.querySelector('.filters');
-    if (controls) controls.hidden = false;
-
-    var apply = function () {
-      var q = (input && input.value || '').trim().toLowerCase();
-      var shown = 0;
-      items.forEach(function (li) {
-        var okTopic = topic === 'all' || li.getAttribute('data-topic') === topic;
-        var okText = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
-        li.hidden = !(okTopic && okText);
-        if (!li.hidden) shown++;
-      });
-      if (count) count.textContent = 'Showing ' + shown + ' of ' + items.length + (items.length === 1 ? ' entry' : ' entries');
-      if (empty) empty.hidden = shown !== 0;
-    };
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        topic = c.getAttribute('data-filter');
-        chips.forEach(function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
-        apply();
-      });
-    });
-    if (input) input.addEventListener('input', apply);
-    apply();
-  }
 })();
